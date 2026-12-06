@@ -7,8 +7,11 @@ import org.apache.kafka.clients.admin.AdminClient;
 import org.apache.kafka.clients.admin.AdminClientConfig;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
+import org.apache.kafka.clients.producer.ProducerConfig;
+import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.config.TopicConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
+import org.apache.kafka.common.serialization.StringSerializer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -16,10 +19,15 @@ import org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory;
 import org.springframework.kafka.config.TopicBuilder;
 import org.springframework.kafka.core.ConsumerFactory;
 import org.springframework.kafka.core.DefaultKafkaConsumerFactory;
+import org.springframework.kafka.core.DefaultKafkaProducerFactory;
 import org.springframework.kafka.core.KafkaAdmin;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.core.ProducerFactory;
+import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
 import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.kafka.support.serializer.ErrorHandlingDeserializer;
 import org.springframework.kafka.support.serializer.JsonDeserializer;
+import org.springframework.kafka.support.serializer.JsonSerializer;
 import org.springframework.util.backoff.FixedBackOff;
 
 import java.util.HashMap;
@@ -96,11 +104,51 @@ public class KafkaConfig {
     }
 
     @Bean
-    public DefaultErrorHandler kafkaErrorHandler() {
-        return new DefaultErrorHandler((record, exception) -> {
-            log.error("[Kafka ErrorHandler - ms-auditoria] Mensaje descartado tras agotar reintentos. topic={}, partition={}, offset={}, causa={}",
-                    record.topic(), record.partition(), record.offset(), exception.getMessage());
-        }, new FixedBackOff(2000L, 2L));
+    public NewTopic pedidosEventosDltTopic() {
+        return TopicBuilder.name(topicPedidosEventos + ".dlt")
+                .partitions(partitions)
+                .replicas(replicas)
+                .config(TopicConfig.RETENTION_MS_CONFIG, retentionMs)
+                .config(TopicConfig.CLEANUP_POLICY_CONFIG, cleanupPolicy)
+                .build();
+    }
+
+    @Bean
+    public NewTopic enviosTrackingDltTopic() {
+        return TopicBuilder.name(topicEnviosTracking + ".dlt")
+                .partitions(partitions)
+                .replicas(replicas)
+                .config(TopicConfig.RETENTION_MS_CONFIG, retentionMs)
+                .config(TopicConfig.CLEANUP_POLICY_CONFIG, cleanupPolicy)
+                .build();
+    }
+
+    @Bean
+    public ProducerFactory<String, Object> dltProducerFactory() {
+        Map<String, Object> props = new HashMap<>();
+        props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
+        props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
+        props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, JsonSerializer.class);
+        props.put(JsonSerializer.ADD_TYPE_INFO_HEADERS, false);
+        return new DefaultKafkaProducerFactory<>(props);
+    }
+
+    @Bean
+    public KafkaTemplate<String, Object> dltKafkaTemplate(ProducerFactory<String, Object> dltProducerFactory) {
+        return new KafkaTemplate<>(dltProducerFactory);
+    }
+
+    @Bean
+    public DefaultErrorHandler kafkaErrorHandler(KafkaTemplate<String, Object> dltKafkaTemplate) {
+        DeadLetterPublishingRecoverer recoverer = new DeadLetterPublishingRecoverer(
+                dltKafkaTemplate,
+                (record, ex) -> {
+                    log.error("[Kafka DLT - ms-auditoria] Enviando mensaje fallido a DLT '{}.dlt'. partition={}, offset={}, causa={}",
+                            record.topic(), record.partition(), record.offset(), ex.getMessage());
+                    return new TopicPartition(record.topic() + ".dlt", record.partition());
+                }
+        );
+        return new DefaultErrorHandler(recoverer, new FixedBackOff(2000L, 2L));
     }
 
     @Bean

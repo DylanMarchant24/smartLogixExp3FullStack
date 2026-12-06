@@ -5,11 +5,15 @@ import cl.duocuc.smartlogix.auditoria.service.KafkaTopicAdminService;
 import org.apache.kafka.clients.admin.AdminClient;
 import org.apache.kafka.clients.admin.ConsumerGroupDescription;
 import org.apache.kafka.clients.admin.ConsumerGroupListing;
+import org.apache.kafka.clients.admin.CreatePartitionsResult;
 import org.apache.kafka.clients.admin.DeleteConsumerGroupsResult;
 import org.apache.kafka.clients.admin.DescribeConsumerGroupsResult;
+import org.apache.kafka.clients.admin.ListConsumerGroupOffsetsResult;
 import org.apache.kafka.clients.admin.ListConsumerGroupsResult;
 import org.apache.kafka.clients.admin.MemberAssignment;
 import org.apache.kafka.clients.admin.MemberDescription;
+import org.apache.kafka.clients.admin.NewPartitions;
+import org.apache.kafka.clients.consumer.OffsetAndMetadata;
 import org.apache.kafka.common.ConsumerGroupState;
 import org.apache.kafka.common.KafkaFuture;
 import org.apache.kafka.common.Node;
@@ -27,6 +31,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -90,5 +95,31 @@ class KafkaTopicAdminServiceTest {
         kafkaTopicAdminService.eliminarConsumerGroup("grupo-prueba");
 
         verify(adminClient, times(1)).deleteConsumerGroups(List.of("grupo-prueba"));
+    }
+
+    @Test
+    void actualizarParticionesTopico_incrementaParticiones() {
+        CreatePartitionsResult partitionsResult = mock(CreatePartitionsResult.class);
+        when(partitionsResult.all()).thenReturn(KafkaFuture.completedFuture(null));
+        when(adminClient.createPartitions(anyMap())).thenReturn(partitionsResult);
+
+        Map<String, Object> res = kafkaTopicAdminService.actualizarParticionesTopico("smartlogix.pedidos.eventos", 6);
+
+        assertEquals("smartlogix.pedidos.eventos", res.get("topic"));
+        assertEquals(6, res.get("partitions"));
+        verify(adminClient, times(1)).createPartitions(anyMap());
+    }
+
+    @Test
+    void obtenerOffsetsConsumerGroup_retornaMapaParticionOffset() {
+        ListConsumerGroupOffsetsResult offsetsResult = mock(ListConsumerGroupOffsetsResult.class);
+        when(offsetsResult.partitionsToOffsetAndMetadata()).thenReturn(KafkaFuture.completedFuture(
+                Map.of(new TopicPartition("smartlogix.pedidos.eventos", 0), new OffsetAndMetadata(12L))
+        ));
+        when(adminClient.listConsumerGroupOffsets("smartlogix-auditoria-group")).thenReturn(offsetsResult);
+
+        Map<String, Long> offsets = kafkaTopicAdminService.obtenerOffsetsConsumerGroup("smartlogix-auditoria-group");
+
+        assertEquals(12L, offsets.get("smartlogix.pedidos.eventos-p0"));
     }
 }

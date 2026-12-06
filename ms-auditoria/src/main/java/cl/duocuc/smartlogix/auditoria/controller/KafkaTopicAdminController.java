@@ -66,6 +66,16 @@ public class KafkaTopicAdminController {
         );
     }
 
+    @PatchMapping("/{name}/partitions")
+    public ResponseEntity<Map<String, Object>> actualizarParticiones(
+            @PathVariable
+            @NotBlank
+            @Pattern(regexp = TOPIC_NAME_REGEX, message = "Nombre de tópico inválido")
+            String name,
+            @RequestParam @Min(value = 1, message = "El total de particiones debe ser al menos 1") int totalPartitions) {
+        return ResponseEntity.ok(kafkaTopicAdminService.actualizarParticionesTopico(name, totalPartitions));
+    }
+
     @DeleteMapping("/{name}")
     public ResponseEntity<Void> eliminarTopico(
             @PathVariable
