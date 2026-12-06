@@ -30,6 +30,11 @@ spring:
       simple:
         acknowledge-mode: manual
         default-requeue-rejected: false
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093}
+    consumer:
+      group-id: smartlogix-notificaciones-group
+      auto-offset-reset: earliest
 
 server:
   port: 8090
@@ -60,3 +65,6 @@ mensajeria:
   routing-keys:
     notificaciones: pedido.*
     dlq-notificaciones: notificaciones.dead
+  kafka:
+    topics:
+      envios-tracking: smartlogix.envios.tracking

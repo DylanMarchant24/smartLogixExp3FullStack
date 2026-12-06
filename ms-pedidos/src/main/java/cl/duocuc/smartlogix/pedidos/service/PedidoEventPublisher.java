@@ -103,7 +103,20 @@ public class PedidoEventPublisher {
             String key = event.getPedidoId() != null ? String.valueOf(event.getPedidoId()) : "0";
             log.info("[Kafka Producer - ms-pedidos] Publicando evento '{}' en tópico '{}' con key='{}'",
                     event.getTipoEvento(), kafkaTopicPedidos, key);
-            kafkaTemplate.send(kafkaTopicPedidos, key, event);
+            var future = kafkaTemplate.send(kafkaTopicPedidos, key, event);
+            if (future != null) {
+                future.whenComplete((result, ex) -> {
+                    if (ex != null) {
+                        log.error("[Kafka Producer - ms-pedidos] Fallo confirmación de entrega para key='{}': {}",
+                                key, ex.getMessage(), ex);
+                    } else if (result != null && result.getRecordMetadata() != null) {
+                        log.info("[Kafka Producer - ms-pedidos] Confirmado en tópico='{}', partición={}, offset={}",
+                                result.getRecordMetadata().topic(),
+                                result.getRecordMetadata().partition(),
+                                result.getRecordMetadata().offset());
+                    }
+                });
+            }
         } catch (Exception e) {
             log.error("[Kafka Producer - ms-pedidos] Error al publicar evento en Kafka: {}", e.getMessage(), e);
         }

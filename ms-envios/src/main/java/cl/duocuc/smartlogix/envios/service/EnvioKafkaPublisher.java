@@ -60,7 +60,20 @@ public class EnvioKafkaPublisher {
                     : String.valueOf(envio.getId());
             log.info("[Kafka Producer - ms-envios] Publicando evento '{}' en tópico '{}' con key='{}'",
                     tipoEvento, topicEnviosTracking, key);
-            kafkaTemplate.send(topicEnviosTracking, key, event);
+            var future = kafkaTemplate.send(topicEnviosTracking, key, event);
+            if (future != null) {
+                future.whenComplete((result, ex) -> {
+                    if (ex != null) {
+                        log.error("[Kafka Producer - ms-envios] Fallo confirmación de entrega para key='{}': {}",
+                                key, ex.getMessage(), ex);
+                    } else if (result != null && result.getRecordMetadata() != null) {
+                        log.info("[Kafka Producer - ms-envios] Confirmado en tópico='{}', partición={}, offset={}",
+                                result.getRecordMetadata().topic(),
+                                result.getRecordMetadata().partition(),
+                                result.getRecordMetadata().offset());
+                    }
+                });
+            }
         } catch (Exception e) {
             log.error("[Kafka Producer - ms-envios] Error al publicar evento de tracking en Kafka: {}", e.getMessage(), e);
         }

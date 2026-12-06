@@ -10,6 +10,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Controlador REST para la gestión de Consumer Groups en Apache Kafka.
@@ -37,6 +38,15 @@ public class KafkaConsumerGroupController {
             @Pattern(regexp = GROUP_ID_REGEX, message = "ID de consumer group inválido")
             String groupId) {
         return ResponseEntity.ok(kafkaTopicAdminService.describirConsumerGroup(groupId));
+    }
+
+    @GetMapping("/{groupId}/offsets")
+    public ResponseEntity<Map<String, Long>> obtenerOffsetsConsumerGroup(
+            @PathVariable
+            @NotBlank(message = "El ID del consumer group es obligatorio")
+            @Pattern(regexp = GROUP_ID_REGEX, message = "ID de consumer group inválido")
+            String groupId) {
+        return ResponseEntity.ok(kafkaTopicAdminService.obtenerOffsetsConsumerGroup(groupId));
     }
 
     @DeleteMapping("/{groupId}")

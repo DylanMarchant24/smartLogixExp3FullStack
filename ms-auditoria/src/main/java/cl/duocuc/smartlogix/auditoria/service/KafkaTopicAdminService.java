@@ -12,8 +12,10 @@ import org.apache.kafka.clients.admin.ConfigEntry;
 import org.apache.kafka.clients.admin.ConsumerGroupDescription;
 import org.apache.kafka.clients.admin.ConsumerGroupListing;
 import org.apache.kafka.clients.admin.MemberDescription;
+import org.apache.kafka.clients.admin.NewPartitions;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.clients.admin.TopicDescription;
+import org.apache.kafka.clients.consumer.OffsetAndMetadata;
 import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.config.ConfigResource;
 import org.apache.kafka.common.config.TopicConfig;
@@ -199,6 +201,37 @@ public class KafkaTopicAdminService {
         } catch (Exception e) {
             log.error("[Kafka Admin] Error al eliminar consumer group '{}': {}", groupId, e.getMessage(), e);
             throw new IllegalStateException("No fue posible eliminar el consumer group '" + groupId + "': " + e.getMessage(), e);
+        }
+    }
+
+    public Map<String, Object> actualizarParticionesTopico(String topicName, int totalPartitions) {
+        try {
+            adminClient.createPartitions(Map.of(topicName, NewPartitions.increaseTo(totalPartitions)))
+                    .all()
+                    .get(5, TimeUnit.SECONDS);
+            log.info("[Kafka Admin] Particiones actualizadas en tópico '{}' a {}", topicName, totalPartitions);
+            return Map.of("topic", topicName, "partitions", totalPartitions);
+        } catch (Exception e) {
+            log.error("[Kafka Admin] Error al actualizar particiones de '{}': {}", topicName, e.getMessage(), e);
+            throw new IllegalStateException("No fue posible actualizar las particiones de '" + topicName + "': " + e.getMessage(), e);
+        }
+    }
+
+    public Map<String, Long> obtenerOffsetsConsumerGroup(String groupId) {
+        try {
+            Map<TopicPartition, OffsetAndMetadata> offsets = adminClient
+                    .listConsumerGroupOffsets(groupId)
+                    .partitionsToOffsetAndMetadata()
+                    .get(5, TimeUnit.SECONDS);
+
+            return offsets.entrySet().stream()
+                    .collect(Collectors.toMap(
+                            entry -> entry.getKey().topic() + "-p" + entry.getKey().partition(),
+                            entry -> entry.getValue() != null ? entry.getValue().offset() : 0L
+                    ));
+        } catch (Exception e) {
+            log.error("[Kafka Admin] Error al obtener offsets del consumer group '{}': {}", groupId, e.getMessage(), e);
+            throw new IllegalStateException("No fue posible obtener los offsets de '" + groupId + "': " + e.getMessage(), e);
         }
     }
 
