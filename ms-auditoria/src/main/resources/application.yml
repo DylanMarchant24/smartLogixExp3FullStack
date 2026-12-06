@@ -25,7 +25,7 @@ spring:
       hibernate:
         format_sql: true
   kafka:
-    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093}
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093,localhost:9094}
     consumer:
       group-id: ${KAFKA_CONSUMER_GROUP_ID:smartlogix-auditoria-group}
       auto-offset-reset: earliest
@@ -64,7 +64,7 @@ mensajeria:
       pedidos-eventos: smartlogix.pedidos.eventos
       envios-tracking: smartlogix.envios.tracking
     partitions: 3
-    replicas: 2
+    replicas: 3
     retention-ms: 604800000
     cleanup-policy: delete
 

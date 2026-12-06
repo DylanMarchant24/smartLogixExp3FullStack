@@ -104,9 +104,9 @@ resource "aws_security_group" "smartlogix_sg" {
   }
 
   ingress {
-    description = "Apache Kafka Cluster External Listeners (broker 1: 9092, broker 2: 9093)"
+    description = "Apache Kafka Cluster External Listeners (brokers 1-3: 9092-9094)"
     from_port   = 9092
-    to_port     = 9093
+    to_port     = 9094
     protocol    = "tcp"
     cidr_blocks = [var.ssh_cidr]
   }

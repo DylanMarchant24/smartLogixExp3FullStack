@@ -31,7 +31,7 @@ spring:
         acknowledge-mode: manual
         default-requeue-rejected: false
   kafka:
-    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093}
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093,localhost:9094}
     consumer:
       group-id: smartlogix-notificaciones-group
       auto-offset-reset: earliest
