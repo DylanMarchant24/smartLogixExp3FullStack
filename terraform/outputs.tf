@@ -53,3 +53,23 @@ output "swagger_kafka_admin_url" {
   description = "URL interactiva de Swagger UI para probar y administrar Kafka y Auditoria (ms-auditoria)"
   value       = "http://${aws_eip.backend_eip.public_ip}:8094/swagger-ui/index.html"
 }
+
+output "swagger_inventario_url" {
+  description = "URL de Swagger UI de ms-inventario"
+  value       = "http://${aws_eip.backend_eip.public_ip}:8081/swagger-ui/index.html"
+}
+
+output "swagger_pedidos_url" {
+  description = "URL de Swagger UI de ms-pedidos"
+  value       = "http://${aws_eip.backend_eip.public_ip}:8082/swagger-ui/index.html"
+}
+
+output "swagger_envios_url" {
+  description = "URL de Swagger UI de ms-envios"
+  value       = "http://${aws_eip.backend_eip.public_ip}:8083/swagger-ui/index.html"
+}
+
+output "swagger_notificaciones_url" {
+  description = "URL de Swagger UI de ms-notificaciones"
+  value       = "http://${aws_eip.backend_eip.public_ip}:8090/swagger-ui/index.html"
+}
