@@ -301,8 +301,6 @@ services:
         condition: service_healthy
       kafka-3:
         condition: service_healthy
-      kafka-3:
-        condition: service_healthy
     entrypoint: ["/bin/bash", "-c"]
     command:
       - |
@@ -339,8 +337,6 @@ services:
       kafka-1:
         condition: service_healthy
       kafka-2:
-        condition: service_healthy
-      kafka-3:
         condition: service_healthy
       kafka-3:
         condition: service_healthy
