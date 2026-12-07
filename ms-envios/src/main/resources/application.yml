@@ -34,7 +34,7 @@ spring:
         acknowledge-mode: manual
         default-requeue-rejected: false
   kafka:
-    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093}
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093,localhost:9094}
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
@@ -73,6 +73,6 @@ mensajeria:
     topics:
       envios-tracking: smartlogix.envios.tracking
     partitions: 3
-    replicas: 2
+    replicas: 3
     retention-ms: 604800000
     cleanup-policy: delete

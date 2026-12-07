@@ -24,8 +24,8 @@ public class KafkaTopicConfig {
     @Value("${mensajeria.kafka.partitions:3}")
     private int partitions = 3;
 
-    @Value("${mensajeria.kafka.replicas:2}")
-    private int replicas = 2;
+    @Value("${mensajeria.kafka.replicas:3}")
+    private int replicas = 3;
 
     @Value("${mensajeria.kafka.retention-ms:604800000}")
     private String retentionMs = "604800000";
@@ -40,7 +40,7 @@ public class KafkaTopicConfig {
                 .replicas(replicas)
                 .config(TopicConfig.RETENTION_MS_CONFIG, retentionMs)
                 .config(TopicConfig.CLEANUP_POLICY_CONFIG, cleanupPolicy)
-                .config(TopicConfig.MIN_IN_SYNC_REPLICAS_CONFIG, "1")
+                .config(TopicConfig.MIN_IN_SYNC_REPLICAS_CONFIG, "2")
                 .build();
     }
 
@@ -51,7 +51,7 @@ public class KafkaTopicConfig {
                 .replicas(replicas)
                 .config(TopicConfig.RETENTION_MS_CONFIG, retentionMs)
                 .config(TopicConfig.CLEANUP_POLICY_CONFIG, cleanupPolicy)
-                .config(TopicConfig.MIN_IN_SYNC_REPLICAS_CONFIG, "1")
+                .config(TopicConfig.MIN_IN_SYNC_REPLICAS_CONFIG, "2")
                 .build();
     }
 }

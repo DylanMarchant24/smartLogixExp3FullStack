@@ -60,9 +60,9 @@ chmod 600 .env
 echo "=== Construyendo imágenes (puede tardar varios minutos) ==="
 docker compose build
 
-echo "=== Fase 1: Levantando infraestructura base (MySQL, RabbitMQ Cluster, Kafka Cluster) ==="
+echo "=== Fase 1: Levantando infraestructura base (MySQL, RabbitMQ Cluster, Kafka Cluster 3x3) ==="
 for intento in 1 2 3; do
-  docker compose up -d mysql rabbitmq-1 rabbitmq-2 zookeeper kafka-1 kafka-2 && break || {
+  docker compose up -d mysql rabbitmq-1 rabbitmq-2 zookeeper-1 zookeeper-2 zookeeper-3 kafka-1 kafka-2 kafka-3 && break || {
     echo "Reintentando infraestructura base (intento $intento)..."
     sleep 20
   }

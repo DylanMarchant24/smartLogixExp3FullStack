@@ -38,13 +38,13 @@ class AuditoriaKafkaConsumerTest {
 
         assertEquals("smartlogix.pedidos.eventos", pedidosTopic.name());
         assertEquals(3, pedidosTopic.numPartitions());
-        assertEquals((short) 2, pedidosTopic.replicationFactor());
+        assertEquals((short) 3, pedidosTopic.replicationFactor());
         assertEquals("604800000", pedidosTopic.configs().get(TopicConfig.RETENTION_MS_CONFIG));
         assertEquals("delete", pedidosTopic.configs().get(TopicConfig.CLEANUP_POLICY_CONFIG));
 
         assertEquals("smartlogix.envios.tracking", enviosTopic.name());
         assertEquals(3, enviosTopic.numPartitions());
-        assertEquals((short) 2, enviosTopic.replicationFactor());
+        assertEquals((short) 3, enviosTopic.replicationFactor());
     }
 
     @Test
