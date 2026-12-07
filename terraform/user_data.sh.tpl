@@ -5,6 +5,16 @@ exec > >(tee -a $LOG) 2>&1
 
 echo "=== SmartLogix - Aprovisionamiento Docker iniciado $(date) ==="
 
+# ── 0. Configurar 4 GB de SWAP para evitar OOM en t3.large con 27 contenedores ──
+if [ ! -f /swapfile ]; then
+  fallocate -l 4G /swapfile
+  chmod 600 /swapfile
+  mkswap /swapfile
+  swapon /swapfile
+  echo '/swapfile none swap sw 0 0' >> /etc/fstab
+  echo "SWAP de 4 GB activado"
+fi
+
 # ── 1. Instalar Docker y Docker Compose ─────────────────────────
 apt-get update -y
 apt-get install -y ca-certificates curl gnupg git
